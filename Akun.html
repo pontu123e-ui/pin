@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Roblox Account Manager</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: linear-gradient(135deg, #181c2e, #0a0c14);
+      color: #f1f5f9; padding: 16px;
+      min-height: 100vh;
+    }
+    h1 { font-size: 18px; color: #c084fc; margin-bottom: 12px; }
+    .box, .card {
+      background: rgba(255, 255, 255, 0.05);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+      border-radius: 16px;
+      padding: 14px; margin-bottom: 12px;
+    }
+    .box h2 { font-size: 13px; color: #a78bfa; margin-bottom: 8px; }
+    .row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 8px; }
+    input {
+      flex: 1; min-width: 110px; padding: 10px 14px; border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      background: rgba(0, 0, 0, 0.2);
+      color: #fff; font-size: 13px;
+      transition: all 0.2s;
+    }
+    input:focus {
+      outline: none;
+      border-color: rgba(192, 132, 252, 0.6);
+      background: rgba(0, 0, 0, 0.35);
+      box-shadow: 0 0 0 4px rgba(168, 85, 247, 0.15);
+    }
+    button {
+      padding: 9px 14px; border: none; border-radius: 10px;
+      font-size: 12px; font-weight: 600; cursor: pointer;
+      background: rgba(168, 85, 247, 0.8);
+      backdrop-filter: blur(8px);
+      color: #fff;
+      transition: all 0.15s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    button:active {
+      transform: scale(0.95);
+      background: rgba(168, 85, 247, 0.95);
+      box-shadow: 0 0 15px rgba(168, 85, 247, 0.4);
+    }
+    button.sec {
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+    }
+    button.sec:active {
+      background: rgba(255, 255, 255, 0.2);
+    }
+    button.del { background: rgba(239, 68, 68, 0.8); }
+    button.del:active { background: rgba(239, 68, 68, 1); }
+    .card {
+      display: flex; flex-direction: column; gap: 6px;
+    }
+    .card-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .usn { font-weight: 700; font-size: 14px; color: #e2e8f0; }
+    .pts { font-weight: 700; font-size: 13px; color: #d8b4fe; }
+    .pw-line { font-size: 12px; color: #94a3b8; font-family: monospace; }
+    .actions { display: flex; gap: 6px; flex-wrap: wrap; }
+    .actions button { padding: 6px 9px; font-size: 11px; }
+    .empty { text-align: center; color: #64748b; font-size: 13px; padding: 20px 0; }
+  </style>
+</head>
+<body>
+
+  <h1>🟣 Roblox Account Manager</h1>
+
+  <div class="box">
+    <h2>Generator Massal (Bikin Draft Akun)</h2>
+    <div class="row">
+      <input type="text" id="genPrefix" placeholder="Prefix USN (mis: pinn)">
+      <input type="number" id="genCount" placeholder="Jumlah" value="5" min="1" max="50" style="max-width: 80px;">
+    </div>
+    <div class="row">
+      <input type="text" id="genPass" placeholder="Password (kosongin = acak otomatis)">
+      <button onclick="generateAccounts()">Generate</button>
+    </div>
+  </div>
+
+  <div class="box">
+    <h2>Tambah Manual</h2>
+    <div class="row">
+      <input type="text" id="mUsn" placeholder="Username">
+      <input type="text" id="mPw" placeholder="Password">
+      <input type="text" id="mPts" placeholder="Poin (opsional)" style="max-width: 110px;">
+    </div>
+    <button onclick="addManual()">+ Tambah Akun</button>
+  </div>
+
+  <div class="row">
+    <input type="text" id="search" placeholder="Cari username..." oninput="render()">
+    <button class="sec" onclick="exportTxt()">Export .txt</button>
+  </div>
+
+  <div id="list"></div>
+
+  <script>
+    const KEY = "roblox_acc_manager_v1";
+    let accounts = JSON.parse(localStorage.getItem(KEY) || "[]");
+
+    function save() {
+      localStorage.setItem(KEY, JSON.stringify(accounts));
+      render();
+    }
+
+    function randomPass(len = 10) {
+      const chars = "abcdefghijkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+      let res = "";
+      for (let i = 0; i < len; i++) res += chars[Math.floor(Math.random() * chars.length)];
+      return res;
+    }
+
+    function generateAccounts() {
+      const prefix = document.getElementById("genPrefix").value.trim();
+      const count = parseInt(document.getElementById("genCount").value) || 1;
+      const customPw = document.getElementById("genPass").value.trim();
+      if (!prefix) return alert("Isi prefix username dulu!");
+
+      for (let i = 1; i <= count; i++) {
+        const randNum = Math.floor(100 + Math.random() * 900);
+        accounts.push({
+          id: Date.now() + Math.random(),
+          usn: `${prefix}_${i}${randNum}`,
+          pw: customPw || randomPass(10),
+          pts: "0"
+        });
+      }
+      save();
+    }
+
+    function addManual() {
+      const usn = document.getElementById("mUsn").value.trim();
+      const pw = document.getElementById("mPw").value.trim();
+      const pts = document.getElementById("mPts").value.trim() || "0";
+      if (!usn || !pw) return alert("Username & Password wajib diisi!");
+
+      accounts.push({ id: Date.now(), usn, pw, pts });
+      document.getElementById("mUsn").value = "";
+      document.getElementById("mPw").value = "";
+      document.getElementById("mPts").value = "";
+      save();
+    }
+
+    function copyText(text, btn) {
+      navigator.clipboard.writeText(text);
+      const old = btn.textContent;
+      btn.textContent = "Copied!";
+      setTimeout(() => btn.textContent = old, 1000);
+    }
+
+    function editPoints(id) {
+      const acc = accounts.find(a => a.id === id);
+      if (!acc) return;
+      const val = prompt(`Update Poin (P) untuk ${acc.usn}:`, acc.pts);
+      if (val !== null) {
+        acc.pts = val.trim() || "0";
+        save();
+      }
+    }
+
+    function delAccount(id) {
+      if (!confirm("Hapus akun ini dari daftar?")) return;
+      accounts = accounts.filter(a => a.id !== id);
+      save();
+    }
+
+    function exportTxt() {
+      if (accounts.length === 0) return alert("Daftar akun masih kosong.");
+      const txt = accounts.map(a => `${a.usn}:${a.pw} | P: ${a.pts}`).join("\n");
+      const blob = new Blob([txt], { type: "text/plain" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "akun_roblox.txt";
+      a.click();
+    }
+
+    function render() {
+      const q = document.getElementById("search").value.toLowerCase();
+      const list = document.getElementById("list");
+      const filtered = accounts.filter(a => a.usn.toLowerCase().includes(q));
+
+      if (filtered.length === 0) {
+        list.innerHTML = `<div class="empty">Belum ada akun tersimpan.</div>`;
+        return;
+      }
+
+      list.innerHTML = filtered.map(a => `
+        <div class="card">
+          <div class="card-top">
+            <div class="usn">${a.usn}</div>
+            <div class="pts">P ${a.pts}</div>
+          </div>
+          <div class="pw-line">PW: ${a.pw}</div>
+          <div class="actions">
+            <button class="sec" onclick="copyText('${a.usn}', this)">Copy USN</button>
+            <button class="sec" onclick="copyText('${a.pw}', this)">Copy PW</button>
+            <button onclick="editPoints(${a.id})">Update Poin</button>
+            <button class="del" onclick="delAccount(${a.id})">Hapus</button>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    render();
+  </script>
+</body>
+</html>
