@@ -8,67 +8,96 @@
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background: linear-gradient(135deg, #181c2e, #0a0c14);
-      color: #f1f5f9; padding: 16px;
       min-height: 100vh;
+      background: linear-gradient(135deg, #0f1015 0%, #1c1926 100%);
+      color: #f1f5f9;
+      padding: 16px;
     }
-    h1 { font-size: 18px; color: #c084fc; margin-bottom: 12px; }
+    h1 {
+      font-size: 20px;
+      color: #e9d5ff;
+      margin-bottom: 16px;
+      text-shadow: 0 2px 4px rgba(0, 0, 0, 0.5);
+    }
     .box, .card {
-      background: rgba(255, 255, 255, 0.05);
-      backdrop-filter: blur(16px);
-      -webkit-backdrop-filter: blur(16px);
-      border: 1px solid rgba(255, 255, 255, 0.1);
-      box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
-      border-radius: 16px;
-      padding: 14px; margin-bottom: 12px;
+      background: rgba(255, 255, 255, 0.08);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      box-shadow: 0 20px 40px -15px rgba(0, 0, 0, 0.5), inset 0 1px 0 0 rgba(255, 255, 255, 0.1);
+      border-radius: 20px;
+      padding: 16px;
+      margin-bottom: 12px;
     }
-    .box h2 { font-size: 13px; color: #a78bfa; margin-bottom: 8px; }
+    .box h2 {
+      font-size: 13px;
+      color: #d8b4fe;
+      margin-bottom: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
     .row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 8px; }
     input {
-      flex: 1; min-width: 110px; padding: 10px 14px; border-radius: 10px;
-      border: 1px solid rgba(255, 255, 255, 0.12);
-      background: rgba(0, 0, 0, 0.2);
-      color: #fff; font-size: 13px;
-      transition: all 0.2s;
+      flex: 1;
+      min-width: 120px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      background: rgba(0, 0, 0, 0.25);
+      color: #fff;
+      font-size: 13px;
+      backdrop-filter: blur(10px);
+      transition: all 0.2s cubic-bezier(0.2, 0.8, 0.2, 1);
     }
+    input::placeholder { color: rgba(255, 255, 255, 0.4); }
     input:focus {
       outline: none;
-      border-color: rgba(192, 132, 252, 0.6);
-      background: rgba(0, 0, 0, 0.35);
-      box-shadow: 0 0 0 4px rgba(168, 85, 247, 0.15);
+      border-color: rgba(168, 85, 247, 0.6);
+      background: rgba(0, 0, 0, 0.4);
+      box-shadow: 0 0 0 4px rgba(168, 85, 247, 0.2);
     }
     button {
-      padding: 9px 14px; border: none; border-radius: 10px;
-      font-size: 12px; font-weight: 600; cursor: pointer;
-      background: rgba(168, 85, 247, 0.8);
-      backdrop-filter: blur(8px);
+      padding: 12px 16px;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 12px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      background: rgba(124, 58, 237, 0.4);
+      backdrop-filter: blur(12px);
       color: #fff;
-      transition: all 0.15s cubic-bezier(0.4, 0, 0.2, 1);
+      transition: all 0.2s cubic-bezier(0.2, 0.8, 0.2, 1);
     }
     button:active {
-      transform: scale(0.95);
-      background: rgba(168, 85, 247, 0.95);
+      transform: scale(0.96);
+      background: rgba(168, 85, 247, 0.6);
       box-shadow: 0 0 15px rgba(168, 85, 247, 0.4);
     }
     button.sec {
-      background: rgba(255, 255, 255, 0.1);
-      border: 1px solid rgba(255, 255, 255, 0.15);
+      background: rgba(255, 255, 255, 0.06);
     }
     button.sec:active {
-      background: rgba(255, 255, 255, 0.2);
+      background: rgba(255, 255, 255, 0.18);
     }
-    button.del { background: rgba(239, 68, 68, 0.8); }
-    button.del:active { background: rgba(239, 68, 68, 1); }
+    button.del {
+      background: rgba(239, 68, 68, 0.35);
+      border-color: rgba(239, 68, 68, 0.3);
+    }
+    button.del:active {
+      background: rgba(239, 68, 68, 0.6);
+    }
     .card {
-      display: flex; flex-direction: column; gap: 6px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
     }
     .card-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
-    .usn { font-weight: 700; font-size: 14px; color: #e2e8f0; }
-    .pts { font-weight: 700; font-size: 13px; color: #d8b4fe; }
-    .pw-line { font-size: 12px; color: #94a3b8; font-family: monospace; }
-    .actions { display: flex; gap: 6px; flex-wrap: wrap; }
-    .actions button { padding: 6px 9px; font-size: 11px; }
-    .empty { text-align: center; color: #64748b; font-size: 13px; padding: 20px 0; }
+    .usn { font-weight: 700; font-size: 15px; color: #f8fafc; }
+    .pts { font-weight: 700; font-size: 14px; color: #e9d5ff; }
+    .pw-line { font-size: 12px; color: #cbd5e1; font-family: monospace; background: rgba(0,0,0,0.2); padding: 4px 8px; border-radius: 6px; }
+    .actions { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 4px; }
+    .actions button { padding: 8px 12px; font-size: 12px; }
+    .empty { text-align: center; color: #94a3b8; font-size: 13px; padding: 24px 0; }
   </style>
 </head>
 <body>
@@ -76,13 +105,13 @@
   <h1>🟣 Roblox Account Manager</h1>
 
   <div class="box">
-    <h2>Generator Massal (Bikin Draft Akun)</h2>
+    <h2>Generator Massal</h2>
     <div class="row">
       <input type="text" id="genPrefix" placeholder="Prefix USN (mis: pinn)">
       <input type="number" id="genCount" placeholder="Jumlah" value="5" min="1" max="50" style="max-width: 80px;">
     </div>
     <div class="row">
-      <input type="text" id="genPass" placeholder="Password (kosongin = acak otomatis)">
+      <input type="text" id="genPass" placeholder="Password (kosongin = acak)">
       <button onclick="generateAccounts()">Generate</button>
     </div>
   </div>
@@ -92,7 +121,7 @@
     <div class="row">
       <input type="text" id="mUsn" placeholder="Username">
       <input type="text" id="mPw" placeholder="Password">
-      <input type="text" id="mPts" placeholder="Poin (opsional)" style="max-width: 110px;">
+      <input type="text" id="mPts" placeholder="Poin" style="max-width: 100px;">
     </div>
     <button onclick="addManual()">+ Tambah Akun</button>
   </div>
