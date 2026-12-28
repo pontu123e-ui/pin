@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Auto Hatch — Live Dashboard</title>
+  <title>Auto Hatch — Dashboard</title>
   <style>
     :root {
       --bg: #09090b;
@@ -21,8 +21,7 @@
     .header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; padding-bottom: 12px; border-bottom: 1px solid var(--border); }
     .brand h1 { font-size: 20px; font-weight: 700; letter-spacing: -0.02em; }
     .badge { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; padding: 4px 10px; border-radius: 999px; background: #18181b; border: 1px solid var(--border); color: var(--muted); }
-    .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--warn); }
-    .dot.live { background: var(--accent); box-shadow: 0 0 8px var(--accent); }
+    .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 8px var(--accent); }
 
     .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; }
     .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 12px; }
@@ -42,8 +41,8 @@
 
     .btn { background: #18181b; color: var(--text); border: 1px solid var(--border); padding: 7px 12px; border-radius: 8px; font-size: 12px; cursor: pointer; }
     .btn:hover { background: #27272a; }
-    textarea { width: 100%; height: 110px; background: #09090b; border: 1px solid var(--border); color: var(--text); border-radius: 8px; padding: 10px; font-size: 12px; font-family: monospace; margin-top: 8px; display: none; }
-    textarea.show { display: block; }
+    .btn-primary { background: #fafafa; color: #09090b; border-color: #fafafa; font-weight: 600; }
+    textarea { width: 100%; height: 120px; background: #09090b; border: 1px solid var(--border); color: var(--text); border-radius: 8px; padding: 10px; font-size: 12px; font-family: monospace; margin-top: 8px; }
   </style>
 </head>
 <body>
@@ -51,18 +50,21 @@
     <div class="header">
       <div class="brand">
         <div class="card-label" style="margin:0;">ANON.IME • AUTO HATCH</div>
-        <h1>Live Dashboard</h1>
+        <h1>Zen Egg Dashboard</h1>
       </div>
       <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
-        <div class="badge"><span id="statusDot" class="dot"></span> <span id="statusText">Menunggu webhook...</span></div>
-        <button class="btn" onclick="togglePaste()">Tes Paste Webhook</button>
+        <div class="badge"><span class="dot"></span> <span id="statusText">GitHub Mode (Siap)</span></div>
+        <button class="btn" onclick="togglePaste()">Paste Webhook</button>
       </div>
     </div>
 
     <div id="pasteBox" style="display:none;" class="card">
-      <div class="card-label">Paste teks laporan Discord Anon.Ime untuk tes</div>
-      <textarea id="rawInput" class="show" placeholder="Paste isi webhook di sini..."></textarea>
-      <button class="btn" style="margin-top:8px;" onclick="applyManualText()">Terapkan ke Dashboard</button>
+      <div class="card-label">Paste teks laporan Discord Anon.Ime</div>
+      <textarea id="rawInput" placeholder="Contoh:&#10;Pet Inventory: 192 / 225&#10;Egg Name: Zen Egg&#10;Current Eggs: 1750&#10;..."></textarea>
+      <div style="display:flex; gap:8px; margin-top:8px;">
+        <button class="btn btn-primary" onclick="applyManualText()">Terapkan & Simpan</button>
+        <button class="btn" onclick="resetSaved()">Reset ke Default</button>
+      </div>
     </div>
 
     <div class="grid-2">
@@ -143,6 +145,8 @@
   </div>
 
   <script>
+    const STORAGE_KEY = "autohatch_last_raw";
+
     function setText(id, val) {
       if (val !== undefined && val !== null && val !== "") {
         document.getElementById(id).textContent = val.trim();
@@ -198,44 +202,25 @@
     }
 
     function applyManualText() {
-      const txt = document.getElementById("rawInput").value;
-      if (!txt.trim()) return;
+      const txt = document.getElementById("rawInput").value.trim();
+      if (!txt) return;
       parseWebhookText(txt);
-      document.getElementById("statusDot").classList.add("live");
-      document.getElementById("statusText").textContent = "Manual Update";
+      localStorage.setItem(STORAGE_KEY, txt);
+      document.getElementById("statusText").textContent = "Tersimpan • " + new Date().toLocaleTimeString();
+      document.getElementById("pasteBox").style.display = "none";
     }
 
-    async function fetchLiveWebhook() {
-      try {
-        const res = await fetch("./api/webhook");
-        const json = await res.json();
-        const dot = document.getElementById("statusDot");
-        const txt = document.getElementById("statusText");
-
-        if (json.status === "ok" && json.data) {
-          const embed = json.data.embeds?.[0];
-          const rawText = embed
-            ? [
-                embed.title || "",
-                embed.description || "",
-                ...(embed.fields || []).map((f) => `${f.name}\n${f.value}`),
-              ].join("\n")
-            : JSON.stringify(json.data);
-
-          parseWebhookText(rawText);
-          dot.classList.add("live");
-          txt.textContent = "Live • " + new Date(json.updatedAt).toLocaleTimeString();
-        } else {
-          dot.classList.remove("live");
-          txt.textContent = "Menunggu webhook...";
-        }
-      } catch (err) {
-        document.getElementById("statusText").textContent = "Offline / Lokal";
-      }
+    function resetSaved() {
+      localStorage.removeItem(STORAGE_KEY);
+      location.reload();
     }
 
-    fetchLiveWebhook();
-    setInterval(fetchLiveWebhook, 5000);
+    // Load data terakhir yang disimpan di browser
+    const saved = localStorage.getItem(STORAGE_KEY);
+    if (saved) {
+      parseWebhookText(saved);
+      document.getElementById("statusText").textContent = "Data Tersimpan";
+    }
   </script>
 </body>
 </html>
